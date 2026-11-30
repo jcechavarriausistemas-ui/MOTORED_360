@@ -12,6 +12,15 @@
 
       <xsd:element name="TokenHeader" type="xsd:string"/>
 
+      <xsd:element name="ErrorServicio">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="codigo" type="xsd:string"/>
+            <xsd:element name="mensaje" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
       <xsd:element name="RegistrarVentaRequest">
         <xsd:complexType>
           <xsd:sequence>
@@ -66,9 +75,12 @@
     <part name="TokenHeader" element="tns:TokenHeader"/>
   </message>
 
+  <message name="ErrorServicioMessage">
+    <part name="fault" element="tns:ErrorServicio"/>
+  </message>
+
   <message name="RegistrarVentaInput">
     <part name="parameters" element="tns:RegistrarVentaRequest"/>
-    <part name="tokenHeader" element="tns:TokenHeader"/>
   </message>
   <message name="RegistrarVentaOutput">
     <part name="parameters" element="tns:RegistrarVentaResponse"/>
@@ -76,7 +88,6 @@
 
   <message name="RegistrarMantenimientoInput">
     <part name="parameters" element="tns:RegistrarMantenimientoRequest"/>
-    <part name="tokenHeader" element="tns:TokenHeader"/>
   </message>
   <message name="RegistrarMantenimientoOutput">
     <part name="parameters" element="tns:RegistrarMantenimientoResponse"/>
@@ -86,10 +97,12 @@
     <operation name="RegistrarVenta">
       <input message="tns:RegistrarVentaInput"/>
       <output message="tns:RegistrarVentaOutput"/>
+      <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
     </operation>
     <operation name="RegistrarMantenimiento">
       <input message="tns:RegistrarMantenimientoInput"/>
       <output message="tns:RegistrarMantenimientoOutput"/>
+      <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
     </operation>
   </portType>
 
@@ -105,6 +118,9 @@
       <output>
         <soap:body use="literal"/>
       </output>
+      <fault name="ErrorServicio">
+        <soap:fault name="ErrorServicio" use="literal"/>
+      </fault>
     </operation>
 
     <operation name="RegistrarMantenimiento">
@@ -116,6 +132,9 @@
       <output>
         <soap:body use="literal"/>
       </output>
+      <fault name="ErrorServicio">
+        <soap:fault name="ErrorServicio" use="literal"/>
+      </fault>
     </operation>
   </binding>
 

@@ -1,0 +1,1 @@
+﻿<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento"><soap:Body><soap:Fault><faultcode>500</faultcode><faultstring>Invalid XML</faultstring><detail>Error: Non-whitespace before first tag. Char: @</detail></soap:Fault></soap:Body></soap:Envelope>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <RegistrarMantenimientoResponse xmlns="http://motored360.com/ws/ventas-mantenimiento">
+      <codigoOrden>MNT-1796168452782-3446</codigoOrden>
+      <estado>PROGRAMADO</estado>
+      <mensaje>Mantenimiento (PREVENTIVO) programado para MOT-01</mensaje>
+    </RegistrarMantenimientoResponse>
+  </soap:Body>
+</soap:Envelope>

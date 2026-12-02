@@ -1,1 +1,16 @@
-﻿<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://motored360.com/ws/ventas-mantenimiento"><soapenv:Header><ws:TokenHeader>TOKEN_JWT_ROL_VENDEDOR</ws:TokenHeader></soapenv:Header><soapenv:Body><ws:RegistrarVentaRequest><ws:idVehiculo>VEH-01</ws:idVehiculo><ws:idCliente>CLI-01</ws:idCliente><ws:idVendedor>VEN-01</ws:idVendedor><ws:precioFinal>85000000</ws:precioFinal><ws:metodoPago>CONTADO</ws:metodoPago></ws:RegistrarVentaRequest></soapenv:Body></soapenv:Envelope>
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://motored360.com/ws/ventas-mantenimiento">
+  <soapenv:Header>
+    <ws:TokenHeader>TOKEN_JWT_ROL_VENDEDOR</ws:TokenHeader>
+  </soapenv:Header>
+  <soapenv:Body>
+    <ws:RegistrarVentaRequest>
+      <ws:idVehiculo>MOT-01</ws:idVehiculo>
+      <ws:idCliente>CLI-01</ws:idCliente>
+      <ws:idVendedor>VND-01</ws:idVendedor>
+      <ws:montoTotal>85000000</ws:montoTotal>
+      <ws:moneda>COP</ws:moneda>
+      <ws:fechaVenta>2026-12-01T10:30:00-05:00</ws:fechaVenta>
+    </ws:RegistrarVentaRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

@@ -1,12 +1,24 @@
-﻿# Explicacion de los Componentes del Contrato WSDL (`VentasMantenimientoService`)
+# Explicación del contrato WSDL (`VentasMantenimientoService`)
 
-El archivo `servicio.wsdl` (identico al contrato diseniado en `02_DISENO/contratos_servicios/VentasMantenimientoService.wsdl`) define la interfaz formal del servicio web SOAP **VentasMantenimientoService** de **Motored360** bajo el espacio de nombres `http://motored360.com/ws/ventas-mantenimiento`.
+El archivo `servicio.wsdl` es idéntico al contrato de `02_DISENO/contratos_servicios/VentasMantenimientoService.wsdl`. Define la interfaz del servicio SOAP de ventas y mantenimiento de MOTORED 360 bajo el espacio de nombres `http://motored360.com/ws/ventas-mantenimiento`. Estilo **document/literal**, SOAP 1.1 sobre HTTP.
 
-## 1. Definiciones raiz (`<wsdl:definitions>`)
+## 1. Raíz (`<definitions>`)
+- `xmlns="http://schemas.xmlsoap.org/wsdl/"`: namespace WSDL por defecto. Sin él, clientes estrictos (como `zeep` en Python) no reconocen el servicio.
+- `targetNamespace` y prefijo `tns`: identifican los elementos propios del servicio.
+- Prefijos importados: `soap` (binding SOAP), `xsd` (tipos XML Schema) y `wsdl`.
 - **targetNamespace:** `http://motored360.com/ws/ventas-mantenimiento`, identifica de forma unica los elementos y tipos propios del servicio.
 - **Namespaces importados:** `soap` (`http://schemas.xmlsoap.org/wsdl/soap/`), `xsd` (`http://www.w3.org/2001/XMLSchema`) y `wsdl` (`http://schemas.xmlsoap.org/wsdl/`).
 
-## 2. Tipos de datos (`<wsdl:types>`)
+## 2. Tipos (`<types>` / `xsd:schema`)
+| Elemento | Campos | Uso |
+|---|---|---|
+| `TokenHeader` | `xsd:string` | Encabezado SOAP con el token JWT |
+| `ErrorServicio` | `codigo`, `mensaje` | Detalle de los `soap:Fault` |
+| `RegistrarVentaRequest` | `idVehiculo`, `idCliente`, `idVendedor` (string), `montoTotal` (decimal), `moneda` (string, por defecto `COP`), `fechaVenta` (dateTime) | Entrada de la venta |
+| `RegistrarVentaResponse` | `codigoVenta`, `estado`, `mensaje` | Salida de la venta |
+| `RegistrarMantenimientoRequest` | `idVehiculo`, `idTecnico`, `tipoMantenimiento`, `descripcion` (string), `kilometraje` (int), `costo` (decimal), `fechaProgramada` (dateTime) | Entrada del mantenimiento |
+| `RegistrarMantenimientoResponse` | `codigoOrden`, `estado`, `mensaje` | Salida del mantenimiento |
+
 Contiene el esquema XML (`<xsd:schema>`) que valida la estructura y tipos de dato de entrada y salida:
 - **`TokenHeader` (`xsd:string`):** Encabezado SOAP obligatorio para transportar el token JWT de autenticacion y autorizacion.
 - **`RegistrarVentaRequest` / `RegistrarVentaResponse`:** Define los campos requeridos para registrar una venta (`idVehiculo`, `idCliente`, `idVendedor`, `precioFinal`, `metodoPago`) y la respuesta (`codigoVenta`, `estado`, `mensaje`).

@@ -1,4 +1,4 @@
-﻿# Control de Autorizacion en Motored360 (REST y SOAP) - RA3
+# Control de Autorizacion en Motored360 (REST y SOAP) - RA3
 
 Este documento define el modelo de autorizacion basado en roles (**RBAC**) mediante tokens **JWT (JSON Web Token)** implementado en los servicios REST y SOAP de **Motored360**.
 
@@ -17,7 +17,7 @@ Este documento define el modelo de autorizacion basado en roles (**RBAC**) media
 
 1. El cliente envia el token obtenido en el login dentro del encabezado HTTP:
    Authorization: Bearer <TOKEN_JWT>
-2. El middleware de autorizacion verifica la firma del token con JWT_SECRET, comprueba que no haya expirado y extrae el campo role del payload.
+2. El middleware de autorizacion verifica la firma del token con JWT_SECRET, comprueba que no haya expirado y extrae el campo `rol` del payload (junto con `id`).
 3. Si el rol no coincide con el permitido para la ruta, la API REST responde con HTTP 403 Forbidden.
 
 ## 3. Mecanismo de Autorizacion en API SOAP
@@ -28,6 +28,12 @@ Este documento define el modelo de autorizacion basado en roles (**RBAC**) media
    </soapenv:Header>
 2. Antes de ejecutar RegistrarVenta o RegistrarMantenimiento, server.js valida el contenido de TokenHeader con jsonwebtoken.verify().
 3. Validacion por operacion:
-   - RegistrarVenta exige role === "VENDEDOR" (o "ADMIN").
-   - RegistrarMantenimiento exige role === "TECNICO" (o "ADMIN").
+   - RegistrarVenta exige rol === "VENDEDOR" (o "ADMIN").
+   - RegistrarMantenimiento exige rol === "TECNICO" (o "ADMIN").
 4. Si el encabezado falta, el token es invalido o el rol no tiene permisos, el servicio rechaza la peticion devolviendo un mensaje estandar <soap:Fault>.
+
+## 4. Reglas adicionales del servicio SOAP
+- El token debe traer el claim `rol`; un token firmado sin `rol` se rechaza (`ROL_NO_AUTORIZADO`).
+- Solo existen los roles `ADMIN`, `VENDEDOR` y `TECNICO`.
+- `idVendedor` (venta) e `idTecnico` (mantenimiento) deben coincidir con el `id` del token; solo `ADMIN` puede registrar a nombre de otro usuario (`IDENTIDAD_NO_COINCIDE`).
+- Los fallos se devuelven como `soap:Fault` con un `ErrorServicio` (códigos en `05_API_SOAP/README.md`).

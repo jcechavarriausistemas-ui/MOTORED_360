@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>Client</faultcode>
+      <faultstring>Token ausente en la cabecera SOAP (TokenHeader).</faultstring>
+      <detail>
+        <ErrorServicio xmlns="http://motored360.com/ws/ventas-mantenimiento">
+          <codigo>TOKEN_AUSENTE</codigo>
+          <mensaje>Token ausente en la cabecera SOAP (TokenHeader).</mensaje>
+        </ErrorServicio>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

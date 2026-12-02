@@ -1,1 +1,10 @@
-﻿<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento"><soap:Body><RegistrarVentaResponse xmlns="http://motored360.com/ws/ventas-mantenimiento"><codigoVenta>VTA-1796082795552</codigoVenta><estado>REGISTRADA</estado><mensaje>Venta registrada para el vehiculo VEH-01</mensaje></RegistrarVentaResponse></soap:Body></soap:Envelope>
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <RegistrarVentaResponse xmlns="http://motored360.com/ws/ventas-mantenimiento">
+      <codigoVenta>VTA-1796168452767-7516</codigoVenta>
+      <estado>REGISTRADA</estado>
+      <mensaje>Venta registrada para el vehiculo MOT-01</mensaje>
+    </RegistrarVentaResponse>
+  </soap:Body>
+</soap:Envelope>

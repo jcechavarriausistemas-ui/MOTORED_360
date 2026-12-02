@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>Client</faultcode>
+      <faultstring>El rol 'TECNICO' no esta autorizado para RegistrarVenta.</faultstring>
+      <detail>
+        <ErrorServicio xmlns="http://motored360.com/ws/ventas-mantenimiento">
+          <codigo>ROL_NO_AUTORIZADO</codigo>
+          <mensaje>El rol 'TECNICO' no esta autorizado para RegistrarVenta.</mensaje>
+        </ErrorServicio>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

@@ -1,1 +1,15 @@
-﻿<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento"><soap:Body><soap:Fault><faultcode>500</faultcode><faultstring>Invalid XML</faultstring><detail>Error: Non-whitespace before first tag. Char: @</detail></soap:Fault></soap:Body></soap:Envelope>
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>Client</faultcode>
+      <faultstring>montoTotal debe ser mayor que 0.</faultstring>
+      <detail>
+        <ErrorServicio xmlns="http://motored360.com/ws/ventas-mantenimiento">
+          <codigo>DATOS_INVALIDOS</codigo>
+          <mensaje>montoTotal debe ser mayor que 0.</mensaje>
+        </ErrorServicio>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

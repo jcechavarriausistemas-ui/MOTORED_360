@@ -1,61 +1,37 @@
-# API SOAP - Ventas y Mantenimiento (Motored360)
+# API SOAP – Ventas y Mantenimiento (MOTORED 360)
 
-Servicio web SOAP encargado de gestionar el registro de ventas de vehiculos y la programacion de ordenes de mantenimiento en Motored360.
+Servicio SOAP 1.1 (Node.js) que registra ventas de motocicletas y programa órdenes de mantenimiento. Autenticación con JWT en el encabezado SOAP.
 
-## Estructura de la carpeta
+## Estructura
+- `codigo_fuente/`: `server.js` (servicio), `test_soap.js` (pruebas automáticas), `package.json`, `.env.example`.
+- `servicio.wsdl`: contrato WSDL (copia de `02_DISENO/contratos_servicios/`). Explicación en `explicacion_wsdl.md`.
+- `ejemplos_xml/`: peticiones, respuestas y faults reales del servicio.
+- Pruebas manuales con SoapUI: `09_PRUEBAS/pruebas_soap/`.
 
-- codigo_fuente/: Implementacion en Node.js (server.js, test_soap.js, package.json).
-- servicio.wsdl: Contrato WSDL del servicio y documentacion de sus componentes.
-- ejemplos_xml/: Peticiones (Request), respuestas (Response) y errores (SOAP Fault) de ejemplo.
+## Requisitos
+- Node.js 18 o superior.
+- Por ahora **no usa base de datos** (ver "Estado y pendientes").
 
-## Requisitos previos
-
-- Node.js (v18 o superior)
-- MySQL en ejecucion con la base de datos de Motored360
-- SoapUI (opcional, para pruebas manuales con el proyecto en 09_PRUEBAS/pruebas_soap/)
-
-## Instalacion y configuracion
-
-1. Instalación
+## Instalación
 ```bash
 cd 05_API_SOAP/codigo_fuente
 npm install
 cp .env.example .env      # en Windows: copy .env.example .env
 ```
 Edita `.env` y define `JWT_SECRET` con **el mismo valor que usa la API REST**. El servicio no arranca si falta.
-Ejecución y pruebas
+
+## Ejecución y pruebas
 ```bash
 npm start      # servicio en http://localhost:8000/ws/ventas-mantenimiento
 npm test       # en otra terminal; ejecuta las pruebas automáticas
 ```
 WSDL: `http://localhost:8000/ws/ventas-mantenimiento?wsdl`
 
-2. Configurar el archivo .env dentro de 05_API_SOAP/codigo_fuente/ con las credenciales locales:
-   PORT=8000
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=tu_password
-   DB_NAME=motored360
-   JWT_SECRET=tu_clave_secreta
-
-## Ejecucion del servicio
-
-node server.js
-
-El servicio quedara disponible en:
-- Endpoint SOAP: http://localhost:8000/ws/ventas-mantenimiento
-- WSDL: http://localhost:8000/ws/ventas-mantenimiento?wsdl
-
-## Operaciones disponibles
-
-| Operacion              | Rol autorizado (JWT) | Descripcion                                                                       | Respuesta                                     |
-| :--------------------- | :------------------- | :-------------------------------------------------------------------------------- | --------------------------------------------- |
-| RegistrarVenta         | VENDEDOR             | Registra una venta de vehiculo y retorna su codigoVenta y estado REGISTRADA.      | `codigoVenta`, estado `REGISTRADA`, `mensaje` |
-| RegistrarMantenimiento | TECNICO              | Programa una orden de mantenimiento y retorna su codigoOrden y estado PROGRAMADO. | `codigoOrden`, estado `PROGRAMADO`, `mensaje` |
-
-## Autenticacion y autorizacion
-
-Todas las peticiones requieren incluir un token JWT valido dentro del encabezado SOAP ws:TokenHeader en soapenv:Header. Si el XML esta mal formado, el token es invalido o el rol no corresponde a la operacion, el servicio retorna un soap:Fault.
+## Operaciones
+| Operación | Roles autorizados | Respuesta |
+|---|---|---|
+| `RegistrarVenta` | `ADMIN`, `VENDEDOR` | `codigoVenta`, estado `REGISTRADA`, `mensaje` |
+| `RegistrarMantenimiento` | `ADMIN`, `TECNICO` | `codigoOrden`, estado `PROGRAMADO`, `mensaje` |
 
 ## Seguridad
 - El token JWT (HS256) va en `ws:TokenHeader` dentro de `soapenv:Header`. También se acepta con el prefijo `Bearer `.

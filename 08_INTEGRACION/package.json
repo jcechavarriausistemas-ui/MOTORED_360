@@ -1,0 +1,12 @@
+{
+  "name": "motored360-integracion",
+  "version": "1.0.0",
+  "description": "Capa de integracion de MOTORED 360: Patrones Fachada, Adaptador, Orquestacion y Coreografia de Eventos",
+  "main": "patron_fachada/server.js",
+  "scripts": {
+    "start": "node patron_fachada/server.js",
+    "test": "node test_integracion.js",
+    "test:real": "node test_stack_real.js"
+  },
+  "license": "ISC"
+}

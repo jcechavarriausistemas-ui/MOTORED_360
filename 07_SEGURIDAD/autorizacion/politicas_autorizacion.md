@@ -22,7 +22,7 @@ Este documento define el modelo de autorizacion basado en roles (**RBAC**) media
 
 ## 3. Mecanismo de Autorizacion en API SOAP
 
-1. El cliente incluye el mismo token JWT dentro del encabezado SOAP definido en el contrato WSDL (AuthHeaderMessage):
+1. El cliente incluye el mismo token JWT dentro del encabezado SOAP definido en el contrato WSDL (TokenHeaderMessage):
    <soapenv:Header>
       <ws:TokenHeader>TOKEN_JWT</ws:TokenHeader>
    </soapenv:Header>

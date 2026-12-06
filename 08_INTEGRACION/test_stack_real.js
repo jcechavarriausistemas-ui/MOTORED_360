@@ -4,14 +4,14 @@
  * la API SOAP (8000) y la Fachada (4000), todas con el mismo JWT_SECRET.
  *
  * Uso:  npm run test:real
- * Variables opcionales: FACHADA_URL (http://localhost:4000), TEST_PASSWORD (password),
+ * Variables opcionales: FACHADA_URL (http://localhost:4000), TEST_PASSWORD (123456),
  *   TEST_EMAIL_ADMIN / TEST_EMAIL_VENDEDOR / TEST_EMAIL_TECNICO.
  * Aviso: las pruebas registran ventas reales y descuentan stock de VEH-02; recarga el SQL para reiniciar.
  */
 const assert = require("assert");
 
 const BASE = process.env.FACHADA_URL || "http://localhost:4000";
-const PASS = process.env.TEST_PASSWORD || "password";
+const PASS = process.env.TEST_PASSWORD || "123456";
 const EMAIL = {
   admin: process.env.TEST_EMAIL_ADMIN || "admin@motored360.com",
   vendedor: process.env.TEST_EMAIL_VENDEDOR || "vendedor@motored360.com",

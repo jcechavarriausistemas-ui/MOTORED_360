@@ -92,7 +92,8 @@ CREATE TABLE mantenimientos (
 
 -- ==========================================================
 -- DATOS DE PRUEBA (SEED)
--- Nota: la clave en texto plano de los 3 usuarios es: 123456
+-- Nota (SOLO DESARROLLO): los 3 usuarios usan la clave 123456. Se guardan como hashes bcrypt
+-- (cada uno con su propia sal). Cambie estas claves antes de cualquier uso real.
 -- ==========================================================
 
 INSERT INTO roles (id, nombre, descripcion) VALUES
@@ -101,9 +102,9 @@ INSERT INTO roles (id, nombre, descripcion) VALUES
 (3, 'TECNICO', 'Tecnico de taller y mantenimiento posventa');
 
 INSERT INTO usuarios (id, nombre, email, password_hash, rol_id) VALUES
-('ADM-01', 'Admin Motored', 'admin@motored360.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
-('VND-01', 'Carlos Vendedor', 'vendedor@motored360.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 2),
-('TEC-01', 'Julian Tecnico', 'tecnico@motored360.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3);
+('ADM-01', 'Admin Motored', 'admin@motored360.com', '$2b$10$uFZituFG9xpA38NcDoMdyesOHUDr21JXiuv.ICsAJHIFjIXbs5zzC', 1),
+('VND-01', 'Carlos Vendedor', 'vendedor@motored360.com', '$2b$10$53deRIAA9NJ8uHYLK2zdtu1AT5fyocN9ETfJ4RjFFcafADTsE.y5y', 2),
+('TEC-01', 'Julian Tecnico', 'tecnico@motored360.com', '$2b$10$PQI.cXh0oc3lxqrZRvF./ucxq9BznCLlFTUyN6BW.J3UVu9PbfzzW', 3);
 
 INSERT INTO motocicletas (id, marca, modelo, cilindraje, anio, precio, stock, disponible) VALUES
 ('VEH-01', 'Yamaha', 'MT-03', 321, 2026, 28500000.00, 5, 1),

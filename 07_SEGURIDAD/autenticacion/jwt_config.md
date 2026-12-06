@@ -1,14 +1,20 @@
-# Autenticación y Configuración JWT - MOTORED 360
+# Autenticación y configuración JWT – MOTORED 360
 
-## 1. Endpoint de inicio de sesión
-- **Ruta:** `POST /api/auth/login`
+## 1. Inicio de sesión
+- **Ruta:** `POST /api/auth/login` (API REST, `04_API_REST`).
 - **Entrada (JSON):** `email` y `password`.
-- **Verificación de contraseña:** Se compara la contraseña recibida contra `password_hash` en la tabla `usuarios` usando `bcryptjs` (`bcrypt.compare`).
-- **Estado del usuario:** Se verifica que `activo` esté habilitado (`1`).
+- **Verificación:** la contraseña recibida se compara con `password_hash` (tabla `usuarios`) usando `bcryptjs`. Solo se aceptan hashes bcrypt: conocer el hash guardado no sirve para iniciar sesión.
+- **Estado del usuario:** se verifica que `activo` sea `1`; esto se comprueba después de validar la contraseña.
+- **Protección contra fuerza bruta:** 5 intentos fallidos por IP y correo bloquean el login 15 minutos (`429`).
 
-## 2. Parámetros compartidos del Token JWT
-- **Clave secreta (`JWT_SECRET`):** `motored360_secreto_dev` (definida en variable de entorno `.env`).
-- **Expiración:** `2h`.
+## 2. Parámetros compartidos del token
+- **Algoritmo:** HS256 (los servicios rechazan cualquier otro, incluido `alg: none`).
+- **Expiración:** 2 horas.
+- **Clave secreta (`JWT_SECRET`):** se define en el archivo `.env` de cada servicio y **debe ser idéntica** en la API REST (`04_API_REST`), el servicio SOAP (`05_API_SOAP`) y la capa de integración (`08_INTEGRACION`, que reenvía el token sin firmarlo). **No se publica en el repositorio ni en la documentación**: se comparte entre el equipo por un canal privado. Para generar una nueva:
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
+  Ningún servicio arranca sin `JWT_SECRET`; no existe un valor por defecto.
 - **Estructura del payload:**
   ```json
   {
@@ -17,29 +23,13 @@
     "email": "admin@motored360.com",
     "rol": "ADMIN"
   }
+  ```
+  El claim del rol se llama `rol` (no `role`). Los valores válidos son `ADMIN`, `VENDEDOR` y `TECNICO`.
 
-### Este mismo JWT_SECRET y formato de payload debe usarse en el servicio SOAP (05_API_SOAP) y en la capa de integración (08_INTEGRACION) para validar los tokens de forma compatible.
-  ---
+## 3. Uso del token
+- **REST e integración:** encabezado `Authorization: Bearer <token>`.
+- **SOAP:** elemento `ws:TokenHeader` dentro de `soapenv:Header` (ver `05_API_SOAP/README.md`).
+- El middleware `autenticar` responde `401` si falta el token o es inválido/expirado; `autorizarRoles` responde `403` si el rol no tiene permiso.
 
-### Paso 2: Carpeta `autorizacion` (`07_SEGURIDAD/autorizacion/roles_y_permisos.md`)
-
-Aquí documentas los middlewares de protección (`Authorization: Bearer <token>`), la gestión de usuarios/roles (`RF09`, `RF10`) y qué hace cada rol (`ADMIN`, `VENDEDOR`, `TECNICO`) junto con los códigos `401` y `403`[cite: 7, 13].
-
-Crea el archivo `07_SEGURIDAD/autorizacion/roles_y_permisos.md` y pégale esto:
-
-```markdown
-# Autorización, Roles y Control de Acceso (RBAC) - MOTORED 360
-
-## 1. Middleware de autenticación (`autenticar`)
-- Lee el encabezado `Authorization: Bearer <token>`.
-- Si no viene token o es inválido/expirado, responde **`401 Unauthorized`**.
-- Si es válido, adjunta el payload decodificado en `req.usuario` y continúa.
-
-## 2. Middleware de autorización por rol (`autorizarRoles`)
-- Revisa `req.usuario.rol` contra los roles permitidos en cada endpoint.
-- Si el rol no tiene permiso para la operación, responde **`403 Forbidden`**.
-
-## 3. Roles y permisos principales
-- **`ADMIN`:** Gestión de usuarios (`GET /api/usuarios`, `POST /api/usuarios` con contraseña hasheada en `bcryptjs`), CRUD completo de motocicletas y clientes, y actualización de stock.
-- **`VENDEDOR`:** Consulta de catálogo/stock de motocicletas, actualización de stock (`PATCH /api/motocicletas/:id/stock`) y gestión de clientes (`GET`, `POST`, `PUT` en `/api/clientes`). Sin acceso a `/api/usuarios` (`403`).
-- **`TECNICO`:** Acceso enfocado en tareas técnicas/mantenimiento según el flujo del sistema; r
+## 4. Roles y permisos
+La tabla de endpoints por rol de la API REST está en `04_API_REST/README.md`; las reglas del servicio SOAP, en `07_SEGURIDAD/autorizacion/politicas_autorizacion.md`.

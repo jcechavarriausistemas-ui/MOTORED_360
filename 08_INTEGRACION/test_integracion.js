@@ -121,7 +121,7 @@ async function main() {
   const soapServerPath = path.resolve(__dirname, "../05_API_SOAP/codigo_fuente/server.js");
 
   const soapProc = spawn(process.execPath, [soapServerPath], {
-    env: { ...process.env, PORT: String(soapPort), JWT_SECRET },
+    env: { ...process.env, PORT: String(soapPort), JWT_SECRET, SOAP_SIN_BD: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 

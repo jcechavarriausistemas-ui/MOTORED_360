@@ -5,6 +5,7 @@ const path = require("path");
 const crypto = require("crypto");
 const soap = require("soap");
 const jwt = require("jsonwebtoken");
+const mysql = require("mysql2/promise");
 
 const PORT = process.env.PORT || 8000;
 const NS = "http://motored360.com/ws/ventas-mantenimiento";
@@ -15,6 +16,30 @@ const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
   console.error("ERROR: falta JWT_SECRET. Copia .env.example a .env y define el valor.");
   process.exit(1);
+}
+
+// Conexion a MySQL/MariaDB. Si SOAP_SIN_BD=1 o no hay DB_USER (ej. pruebas con mock en 08_INTEGRACION),
+// el servicio funciona en memoria sin romper la suite de integracion.
+const SIN_BD = process.env.SOAP_SIN_BD === "1";
+if (!SIN_BD && !process.env.DB_USER) {
+  console.error("ERROR: falta DB_USER. Define las credenciales en el .env o usa SOAP_SIN_BD=1 solo para pruebas.");
+  process.exit(1);
+}
+const USAR_BD = !SIN_BD;
+
+const pool = USAR_BD
+  ? mysql.createPool({
+      host: process.env.DB_HOST || "localhost",
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD || "",
+      database: process.env.DB_NAME || "motored360",
+      waitForConnections: true,
+      connectionLimit: 10,
+    })
+  : null;
+
+if (!USAR_BD) {
+  console.warn("AVISO: Servicio SOAP ejecutandose sin persistencia en MySQL (falta DB_USER o SOAP_SIN_BD=1).");
 }
 
 // Roles permitidos por operacion (deben coincidir con la matriz de 07_SEGURIDAD/autorizacion).
@@ -121,6 +146,60 @@ function moneda(args) {
 
 const generarCodigo = (prefijo) => `${prefijo}-${Date.now()}-${crypto.randomInt(1000, 10000)}`;
 
+// ---------- Persistencia en MySQL (consultas parametrizadas) ----------
+async function guardarVenta(codigoVenta, venta, estado) {
+  if (!pool) return;
+  try {
+    await pool.query(
+      `INSERT INTO ventas
+        (codigoVenta, idVehiculo, idCliente, idVendedor, montoTotal, moneda, fechaVenta, estado)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        codigoVenta,
+        venta.idVehiculo,
+        venta.idCliente,
+        venta.idVendedor,
+        venta.montoTotal,
+        venta.moneda,
+        venta.fechaVenta,
+        estado,
+      ]
+    );
+  } catch (err) {
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+      throw datosInvalidos("El vehiculo, cliente o vendedor indicado no existe en la base de datos.");
+    }
+    throw err;
+  }
+}
+
+async function guardarMantenimiento(codigoOrden, orden, estado) {
+  if (!pool) return;
+  try {
+    await pool.query(
+      `INSERT INTO mantenimientos
+        (codigoOrden, idVehiculo, idTecnico, tipoMantenimiento, descripcion, kilometraje, costo, fechaProgramada, estado)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        codigoOrden,
+        orden.idVehiculo,
+        orden.idTecnico,
+        orden.tipoMantenimiento,
+        orden.descripcion || null,
+        orden.kilometraje,
+        orden.costo,
+        orden.fechaProgramada,
+        estado,
+      ]
+    );
+  } catch (err) {
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+      throw datosInvalidos("El vehiculo o tecnico indicado no existe en la base de datos.");
+    }
+    throw err;
+  }
+}
+
 // ---------- Envoltorio comun de las operaciones ----------
 function ejecutarConAuth(operacion, handler) {
   return async (args, _cb, soapHeader) => {
@@ -147,11 +226,14 @@ const service = {
           fechaVenta: fecha(args, "fechaVenta"),
         };
         validarIdentidad(payload, "idVendedor", venta.idVendedor);
-        // PENDIENTE (integracion): verificar que la moto y el cliente existen, guardar en la
-        // tabla `ventas` y descontar stock (PATCH /api/motocicletas/:id/stock en la API REST).
+
+        const codigoVenta = generarCodigo("VTA");
+        const estado = "REGISTRADA";
+        await guardarVenta(codigoVenta, venta, estado);
+
         return {
-          codigoVenta: generarCodigo("VTA"),
-          estado: "REGISTRADA",
+          codigoVenta,
+          estado,
           mensaje: `Venta registrada para el vehiculo ${venta.idVehiculo}`,
         };
       }),
@@ -167,10 +249,14 @@ const service = {
           fechaProgramada: fecha(args, "fechaProgramada"),
         };
         validarIdentidad(payload, "idTecnico", orden.idTecnico);
-        // PENDIENTE (integracion): verificar que la moto existe y guardar en `mantenimientos`.
+
+        const codigoOrden = generarCodigo("MNT");
+        const estado = "PROGRAMADO";
+        await guardarMantenimiento(codigoOrden, orden, estado);
+
         return {
-          codigoOrden: generarCodigo("MNT"),
-          estado: "PROGRAMADO",
+          codigoOrden,
+          estado,
           mensaje: `Mantenimiento (${orden.tipoMantenimiento}) programado para ${orden.idVehiculo}`,
         };
       }),
@@ -191,5 +277,9 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   soap.listen(server, "/ws/ventas-mantenimiento", service, wsdlXml);
-  console.log(`Servicio SOAP corriendo en http://localhost:${PORT}/ws/ventas-mantenimiento?wsdl`);
+  console.log(
+    `Servicio SOAP corriendo en http://localhost:${PORT}/ws/ventas-mantenimiento?wsdl (${
+      USAR_BD ? "MySQL activo" : "modo sin BD"
+    })`
+  );
 });

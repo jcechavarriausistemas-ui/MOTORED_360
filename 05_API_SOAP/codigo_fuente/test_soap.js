@@ -15,11 +15,11 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const tokenAlgNone = `${b64({ alg: "none", typ: "JWT" })}.${b64({ id: "ADM-01", rol: "ADMIN" })}.`;
 
 const venta = () => ({
-  idVehiculo: "MOT-01", idCliente: "CLI-01", idVendedor: "VND-01",
+  idVehiculo: "VEH-01", idCliente: "CLI-01", idVendedor: "VND-01",
   montoTotal: 85000000, moneda: "COP", fechaVenta: new Date().toISOString(),
 });
 const mant = () => ({
-  idVehiculo: "MOT-01", idTecnico: "TEC-01", tipoMantenimiento: "PREVENTIVO",
+  idVehiculo: "VEH-01", idTecnico: "TEC-01", tipoMantenimiento: "PREVENTIVO",
   descripcion: "Revision general", kilometraje: 15000, costo: 450000, fechaProgramada: new Date().toISOString(),
 });
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <definitions name="VentasMantenimientoService" xmlns="http://schemas.xmlsoap.org/wsdl/"
              targetNamespace="http://motored360.com/ws/ventas-mantenimiento"
              xmlns:tns="http://motored360.com/ws/ventas-mantenimiento"
@@ -12,7 +12,6 @@
 
       <xsd:element name="TokenHeader" type="xsd:string"/>
 
-<<<<<<< HEAD
       <xsd:element name="ErrorServicio">
         <xsd:complexType>
           <xsd:sequence>
@@ -22,7 +21,6 @@
         </xsd:complexType>
       </xsd:element>
 
-=======
       <xsd:complexType name="ErrorServicioType">
         <xsd:sequence>
           <xsd:element name="codigo" type="xsd:string"/>
@@ -33,7 +31,6 @@
       <xsd:element name="ErrorServicio" type="tns:ErrorServicioType"/>
 
       <!-- Ventas -->
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
       <xsd:element name="RegistrarVentaRequest">
         <xsd:complexType>
           <xsd:sequence>
@@ -123,11 +120,8 @@
   </message>
 
   <message name="ErrorServicioMessage">
-<<<<<<< HEAD
     <part name="fault" element="tns:ErrorServicio"/>
-=======
     <part name="error" element="tns:ErrorServicio"/>
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
   </message>
 
   <message name="RegistrarVentaInput">
@@ -156,19 +150,14 @@
     <operation name="RegistrarVenta">
       <input message="tns:RegistrarVentaInput"/>
       <output message="tns:RegistrarVentaOutput"/>
-<<<<<<< HEAD
       <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
-=======
       <fault name="ErrorServicioFault" message="tns:ErrorServicioMessage"/>
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     </operation>
 
     <operation name="RegistrarMantenimiento">
       <input message="tns:RegistrarMantenimientoInput"/>
       <output message="tns:RegistrarMantenimientoOutput"/>
-<<<<<<< HEAD
       <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
-=======
       <fault name="ErrorServicioFault" message="tns:ErrorServicioMessage"/>
     </operation>
 
@@ -176,7 +165,6 @@
       <input message="tns:ConsultarHistorialMantenimientoInput"/>
       <output message="tns:ConsultarHistorialMantenimientoOutput"/>
       <fault name="ErrorServicioFault" message="tns:ErrorServicioMessage"/>
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     </operation>
   </portType>
 
@@ -192,13 +180,10 @@
       <output>
         <soap:body use="literal"/>
       </output>
-<<<<<<< HEAD
       <fault name="ErrorServicio">
         <soap:fault name="ErrorServicio" use="literal"/>
-=======
       <fault name="ErrorServicioFault">
         <soap:fault name="ErrorServicioFault" use="literal"/>
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
       </fault>
     </operation>
 
@@ -211,13 +196,9 @@
       <output>
         <soap:body use="literal"/>
       </output>
-<<<<<<< HEAD
-      <fault name="ErrorServicio">
-        <soap:fault name="ErrorServicio" use="literal"/>
-=======
-      <fault name="ErrorServicioFault">
-        <soap:fault name="ErrorServicioFault" use="literal"/>
-      </fault>
+        <fault name="ErrorServicio">
+          <soap:fault name="ErrorServicio" use="literal"/>
+        </fault>
     </operation>
 
     <operation name="ConsultarHistorialMantenimiento">
@@ -231,7 +212,6 @@
       </output>
       <fault name="ErrorServicioFault">
         <soap:fault name="ErrorServicioFault" use="literal"/>
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
       </fault>
     </operation>
   </binding>

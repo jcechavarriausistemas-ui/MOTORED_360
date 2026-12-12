@@ -67,7 +67,36 @@
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
+      <xsd:element name="ConsultarHistorialMantenimientoRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="idVehiculo" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
 
+      <xsd:element name="ConsultarHistorialMantenimientoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="idVehiculo" type="xsd:string"/>
+            <xsd:element name="total" type="xsd:int"/>
+            <xsd:element name="mantenimiento" minOccurs="0" maxOccurs="unbounded">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="codigoOrden" type="xsd:string"/>
+                  <xsd:element name="idTecnico" type="xsd:string"/>
+                  <xsd:element name="tipoMantenimiento" type="xsd:string"/>
+                  <xsd:element name="descripcion" type="xsd:string"/>
+                  <xsd:element name="kilometraje" type="xsd:int"/>
+                  <xsd:element name="costo" type="xsd:decimal"/>
+                  <xsd:element name="fechaProgramada" type="xsd:dateTime"/>
+                  <xsd:element name="estado" type="xsd:string"/>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
     </xsd:schema>
   </types>
 
@@ -88,9 +117,17 @@
 
   <message name="RegistrarMantenimientoInput">
     <part name="parameters" element="tns:RegistrarMantenimientoRequest"/>
+    
   </message>
   <message name="RegistrarMantenimientoOutput">
     <part name="parameters" element="tns:RegistrarMantenimientoResponse"/>
+  </message>
+
+  <message name="ConsultarHistorialMantenimientoInput">
+    <part name="parameters" element="tns:ConsultarHistorialMantenimientoRequest"/>
+  </message>
+  <message name="ConsultarHistorialMantenimientoOutput">
+    <part name="parameters" element="tns:ConsultarHistorialMantenimientoResponse"/>
   </message>
 
   <portType name="VentasMantenimientoPortType">
@@ -104,6 +141,12 @@
       <output message="tns:RegistrarMantenimientoOutput"/>
       <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
     </operation>
+    <operation name="ConsultarHistorialMantenimiento">
+      <input message="tns:ConsultarHistorialMantenimientoInput"/>
+      <output message="tns:ConsultarHistorialMantenimientoOutput"/>
+      <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
+    </operation>
+
   </portType>
 
   <binding name="VentasMantenimientoBinding" type="tns:VentasMantenimientoPortType">
@@ -136,6 +179,21 @@
         <soap:fault name="ErrorServicio" use="literal"/>
       </fault>
     </operation>
+
+    <operation name="ConsultarHistorialMantenimiento">
+      <soap:operation soapAction="http://motored360.com/ws/ventas-mantenimiento/ConsultarHistorialMantenimiento"/>
+      <input>
+        <soap:header message="tns:TokenHeaderMessage" part="TokenHeader" use="literal"/>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+      <fault name="ErrorServicio">
+        <soap:fault name="ErrorServicio" use="literal"/>
+      </fault>
+    </operation>
+
   </binding>
 
   <service name="VentasMantenimientoService">

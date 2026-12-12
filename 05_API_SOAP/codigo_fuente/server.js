@@ -46,6 +46,7 @@ if (!USAR_BD) {
 const PERMISOS = {
   RegistrarVenta: ["ADMIN", "VENDEDOR"],
   RegistrarMantenimiento: ["ADMIN", "TECNICO"],
+  ConsultarHistorialMantenimiento: ["ADMIN", "TECNICO"],
 };
 
 // ---------- Errores de negocio (se devuelven como soap:Fault con ErrorServicio) ----------
@@ -200,6 +201,24 @@ async function guardarMantenimiento(codigoOrden, orden, estado) {
   }
 }
 
+async function obtenerHistorial(idVehiculo) {
+  if (!pool) return [];
+  const [filas] = await pool.query(
+    `SELECT codigoOrden, idTecnico, tipoMantenimiento, descripcion,
+            kilometraje, costo, fechaProgramada, estado
+     FROM mantenimientos
+     WHERE idVehiculo = ?
+     ORDER BY fechaProgramada DESC`,
+    [idVehiculo]
+  );
+  return filas.map((f) => ({
+    ...f,
+    descripcion: f.descripcion || "",
+    costo: String(f.costo),
+    fechaProgramada: f.fechaProgramada.toISOString(),
+  }));
+}
+
 // ---------- Envoltorio comun de las operaciones ----------
 function ejecutarConAuth(operacion, handler) {
   return async (args, _cb, soapHeader) => {
@@ -260,6 +279,14 @@ const service = {
           mensaje: `Mantenimiento (${orden.tipoMantenimiento}) programado para ${orden.idVehiculo}`,
         };
       }),
+
+      ConsultarHistorialMantenimiento: ejecutarConAuth("ConsultarHistorialMantenimiento", async (args) => {
+        const idVehiculo = texto(args, "idVehiculo", 20);
+        const mantenimiento = await obtenerHistorial(idVehiculo);
+        return { idVehiculo, total: mantenimiento.length, mantenimiento };
+      }),
+
+
     },
   },
 };

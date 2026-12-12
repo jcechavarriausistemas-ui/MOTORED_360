@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: df25503f-2154-4eb5-babf-33a3d0aa79e3
+
+localResources:
+  collections:
+    - ../09_PRUEBAS/motored360_api_rest.postman_collection.json

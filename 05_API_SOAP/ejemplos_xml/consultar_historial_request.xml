@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://motored360.com/ws/ventas-mantenimiento">
+  <soapenv:Header>
+    <ws:TokenHeader>TOKEN_JWT_ROL_TECNICO_O_ADMIN</ws:TokenHeader>
+  </soapenv:Header>
+  <soapenv:Body>
+    <ws:ConsultarHistorialMantenimientoRequest>
+      <ws:idVehiculo>VEH-01</ws:idVehiculo>
+    </ws:ConsultarHistorialMantenimientoRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

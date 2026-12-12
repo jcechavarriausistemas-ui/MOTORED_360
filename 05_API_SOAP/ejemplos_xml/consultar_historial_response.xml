@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <ConsultarHistorialMantenimientoResponse xmlns="http://motored360.com/ws/ventas-mantenimiento">
+      <idVehiculo>VEH-01</idVehiculo>
+      <total>2</total>
+      <mantenimiento>
+        <codigoOrden>MNT-1796998122476-7852</codigoOrden>
+        <idTecnico>TEC-01</idTecnico>
+        <tipoMantenimiento>PREVENTIVO</tipoMantenimiento>
+        <descripcion>Revision general</descripcion>
+        <kilometraje>15000</kilometraje>
+        <costo>450000.00</costo>
+        <fechaProgramada>2026-12-11T14:08:42.000Z</fechaProgramada>
+        <estado>PROGRAMADO</estado>
+      </mantenimiento>
+      <mantenimiento>
+        <codigoOrden>MNT-1001</codigoOrden>
+        <idTecnico>TEC-01</idTecnico>
+        <tipoMantenimiento>PREVENTIVO</tipoMantenimiento>
+        <descripcion>Revision inicial de entrega y ajuste general</descripcion>
+        <kilometraje>0</kilometraje>
+        <costo>120000.00</costo>
+        <fechaProgramada>2026-12-10T14:00:00.000Z</fechaProgramada>
+        <estado>PROGRAMADO</estado>
+      </mantenimiento>
+    </ConsultarHistorialMantenimientoResponse>
+  </soap:Body>
+</soap:Envelope>

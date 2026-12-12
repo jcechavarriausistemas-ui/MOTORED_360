@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://motored360.com/ws/ventas-mantenimiento">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>Client</faultcode>
+      <faultstring>idVendedor debe coincidir con el usuario autenticado.</faultstring>
+      <detail>
+        <ErrorServicio xmlns="http://motored360.com/ws/ventas-mantenimiento">
+          <codigo>IDENTIDAD_NO_COINCIDE</codigo>
+          <mensaje>idVendedor debe coincidir con el usuario autenticado.</mensaje>
+        </ErrorServicio>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

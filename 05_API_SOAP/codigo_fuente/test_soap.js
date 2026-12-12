@@ -1,9 +1,8 @@
-// Pruebas automaticas del servicio SOAP. Uso: node server.js (en otra terminal) y luego npm test
+﻿// Pruebas automaticas del servicio SOAP. Uso: node server.js (en otra terminal) y luego npm test
 require("dotenv").config();
 const soap = require("soap");
 const jwt = require("jsonwebtoken");
 
-<<<<<<< HEAD
 const URL = process.env.SOAP_URL || `http://localhost:${process.env.PORT || 8000}/ws/ventas-mantenimiento?wsdl`;
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET) {
@@ -100,93 +99,3 @@ main().catch((e) => {
   console.error("No se pudo ejecutar las pruebas (esta corriendo 'node server.js'?):", e.message);
   process.exit(1);
 });
-=======
-const URL = "http://localhost:8000/ws/ventas-mantenimiento?wsdl";
-const SECRET = process.env.JWT_SECRET || "motored360_secreto_dev";
-
-async function run() {
-  const client = await soap.createClientAsync(URL);
-
-  // 1. Rechazo sin token
-  try {
-    await client.RegistrarVentaAsync({
-      idVehiculo: "VEH-01",
-      idCliente: "CLI-01",
-      idVendedor: "VND-01",
-      montoTotal: 85000000,
-      moneda: "COP",
-      fechaVenta: new Date().toISOString(),
-    });
-    console.error("ERROR: Se permitio la venta sin token");
-  } catch (err) {
-    console.log(
-      "OK (rechazado sin token):",
-      err.root?.Envelope?.Body?.Fault?.faultstring || err.message
-    );
-  }
-
-  // 2. Rechazo por rol no autorizado (TECNICO intentando registrar venta)
-  const tokenTecnico = jwt.sign({ sub: "tec-1", rol: "TECNICO" }, SECRET, {
-    expiresIn: "1h",
-  });
-  client.clearSoapHeaders();
-  client.addSoapHeader({ TokenHeader: tokenTecnico });
-
-  try {
-    await client.RegistrarVentaAsync({
-      idVehiculo: "VEH-01",
-      idCliente: "CLI-01",
-      idVendedor: "VND-01",
-      montoTotal: 85000000,
-      moneda: "COP",
-      fechaVenta: new Date().toISOString(),
-    });
-    console.error("ERROR: Se permitio la venta con rol TECNICO");
-  } catch (err) {
-    console.log(
-      "OK (rechazado por rol):",
-      err.root?.Envelope?.Body?.Fault?.faultstring || err.message
-    );
-  }
-
-  // 3. Venta exitosa con rol VENDEDOR
-  const tokenVendedor = jwt.sign({ sub: "usr-1", rol: "VENDEDOR" }, SECRET, {
-    expiresIn: "1h",
-  });
-  client.clearSoapHeaders();
-  client.addSoapHeader({ TokenHeader: tokenVendedor });
-
-  const [ventaRes] = await client.RegistrarVentaAsync({
-    idVehiculo: "VEH-01",
-    idCliente: "CLI-01",
-    idVendedor: "VND-01",
-    montoTotal: 85000000,
-    moneda: "COP",
-    fechaVenta: new Date().toISOString(),
-  });
-  console.log("OK (venta con token):", ventaRes);
-
-  // 4. Mantenimiento exitoso con rol TECNICO
-  client.clearSoapHeaders();
-  client.addSoapHeader({ TokenHeader: tokenTecnico });
-
-  const [mantRes] = await client.RegistrarMantenimientoAsync({
-    idVehiculo: "VEH-01",
-    idTecnico: "TEC-01",
-    tipoMantenimiento: "PREVENTIVO",
-    descripcion: "Revision general",
-    kilometraje: 15000,
-    costo: 350000,
-    fechaProgramada: new Date().toISOString(),
-  });
-  console.log("OK (mantenimiento con token):", mantRes);
-
-  // 5. Consulta de historial RF08
-  const [histRes] = await client.ConsultarHistorialMantenimientoAsync({
-    idVehiculo: "VEH-01",
-  });
-  console.log("OK (historial RF08):", histRes);
-}
-
-run().catch((e) => console.error(e));
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)

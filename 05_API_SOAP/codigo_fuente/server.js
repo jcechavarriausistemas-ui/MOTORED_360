@@ -1,4 +1,4 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -7,7 +7,6 @@ const soap = require("soap");
 const jwt = require("jsonwebtoken");
 const mysql = require("mysql2/promise");
 
-<<<<<<< HEAD
 const PORT = process.env.PORT || 8000;
 const NS = "http://motored360.com/ws/ventas-mantenimiento";
 
@@ -68,64 +67,10 @@ function aFault(err) {
       faultcode: conocido ? "Client" : "Server",
       faultstring: mensaje,
       detail: { ErrorServicio: { attributes: { xmlns: NS }, codigo, mensaje } },
-=======
-const PORT = Number(process.env.PORT || 8000);
-const JWT_SECRET = process.env.JWT_SECRET || "motored360_secreto_dev";
-
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "motored360",
-  waitForConnections: true,
-  connectionLimit: 10,
-});
-
-class ServicioError extends Error {
-  constructor(codigo, mensaje, faultcode = "Client") {
-    super(mensaje);
-    this.name = "ServicioError";
-    this.codigo = codigo;
-    this.mensaje = mensaje;
-    this.faultcode = faultcode;
-  }
-}
-
-function crearSoapFault(err) {
-  if (err instanceof ServicioError) {
-    return {
-      Fault: {
-        faultcode: err.faultcode,
-        faultstring: err.mensaje,
-        detail: {
-          ErrorServicio: {
-            codigo: err.codigo,
-            mensaje: err.mensaje,
-          },
-        },
-      },
-    };
-  }
-
-  // Nunca exponer detalles internos de BD o stack traces
-  console.error("[ERROR_INTERNO_SOAP]:", err);
-  return {
-    Fault: {
-      faultcode: "Server",
-      faultstring: "Error interno del servidor al procesar la solicitud.",
-      detail: {
-        ErrorServicio: {
-          codigo: "ERR_INTERNO",
-          mensaje: "Error interno del servidor al procesar la solicitud.",
-        },
-      },
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     },
   };
 }
 
-<<<<<<< HEAD
 // ---------- Autenticacion y autorizacion ----------
 function validarToken(token) {
   if (!token) {
@@ -137,56 +82,16 @@ function validarToken(token) {
   } catch (err) {
     const msg = err.name === "TokenExpiredError" ? "Token expirado." : "Token invalido.";
     throw new ErrorServicio("TOKEN_INVALIDO", msg);
-=======
-function validarToken(token) {
-  if (!token) {
-    throw new ServicioError(
-      "ERR_TOKEN_AUSENTE",
-      "Token ausente en la cabecera SOAP (TokenHeader)."
-    );
-  }
-  const limpio = String(token).replace(/^Bearer\s+/i, "").trim();
-  try {
-    return jwt.verify(limpio, JWT_SECRET);
-  } catch (_err) {
-    throw new ServicioError(
-      "ERR_TOKEN_INVALIDO",
-      "Token JWT invalido o expirado."
-    );
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
   }
 }
 
 function autorizarOperacion(payload, operacion) {
-<<<<<<< HEAD
   if (!payload.rol) {
     throw new ErrorServicio("ROL_NO_AUTORIZADO", "El token no incluye el claim 'rol'.");
   }
   const permitidos = PERMISOS[operacion] || [];
   if (!permitidos.includes(payload.rol)) {
     throw new ErrorServicio("ROL_NO_AUTORIZADO", `El rol '${payload.rol}' no esta autorizado para ${operacion}.`);
-=======
-  const permisos = {
-    RegistrarVenta: ["ADMIN", "ADMINISTRADOR", "VENDEDOR"],
-    RegistrarMantenimiento: ["ADMIN", "ADMINISTRADOR", "TECNICO", "ASESOR"],
-    ConsultarHistorialMantenimiento: ["ADMIN", "ADMINISTRADOR", "TECNICO", "ASESOR", "VENDEDOR"],
-  };
-
-  const rol = String(payload?.rol || "").toUpperCase();
-  if (!rol) {
-    throw new ServicioError(
-      "ERR_ROL_REQUERIDO",
-      "El token no especifica un rol autorizado."
-    );
-  }
-
-  const permitidos = permisos[operacion] || [];
-  if (!permitidos.includes(rol)) {
-    throw new ServicioError(
-      "ERR_ROL_NO_AUTORIZADO",
-      `El rol '${rol}' no esta autorizado para ejecutar ${operacion}.`
-    );
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
   }
 }
 
@@ -303,27 +208,14 @@ function ejecutarConAuth(operacion, handler) {
       autorizarOperacion(payload, operacion);
       return await handler(args || {}, payload);
     } catch (err) {
-<<<<<<< HEAD
       throw aFault(err);
-=======
-      throw crearSoapFault(err);
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     }
   };
-}
-
-function formatearFechaSql(fechaIso) {
-  const fecha = fechaIso ? new Date(fechaIso) : new Date();
-  if (Number.isNaN(fecha.getTime())) {
-    throw new ServicioError("ERR_DATOS_INVALIDOS", "La fecha proporcionada no es valida.");
-  }
-  return fecha.toISOString().slice(0, 19).replace("T", " ");
 }
 
 const service = {
   VentasMantenimientoService: {
     VentasMantenimientoPort: {
-<<<<<<< HEAD
       RegistrarVenta: ejecutarConAuth("RegistrarVenta", async (args, payload) => {
         const venta = {
           idVehiculo: texto(args, "idVehiculo", 20),
@@ -368,192 +260,6 @@ const service = {
           mensaje: `Mantenimiento (${orden.tipoMantenimiento}) programado para ${orden.idVehiculo}`,
         };
       }),
-=======
-      RegistrarVenta: ejecutarConAuth("RegistrarVenta", async (args) => {
-        const idVehiculo = String(args?.idVehiculo || "").trim();
-        const idCliente = String(args?.idCliente || "").trim();
-        const idVendedor = String(args?.idVendedor || "").trim();
-        const montoTotal = Number(args?.montoTotal);
-        const moneda = String(args?.moneda || "COP").trim() || "COP";
-        const fechaVentaSql = formatearFechaSql(args?.fechaVenta);
-
-        if (!idVehiculo || !idCliente || !idVendedor || Number.isNaN(montoTotal) || montoTotal <= 0) {
-          throw new ServicioError(
-            "ERR_DATOS_INVALIDOS",
-            "Datos de venta incompletos o montoTotal invalido."
-          );
-        }
-
-        const conn = await pool.getConnection();
-        try {
-          await conn.beginTransaction();
-
-          const [clientes] = await conn.query(
-            "SELECT id FROM clientes WHERE id = ? LIMIT 1",
-            [idCliente]
-          );
-          if (clientes.length === 0) {
-            throw new ServicioError(
-              "ERR_CLIENTE_NO_EXISTE",
-              `El cliente '${idCliente}' no existe.`
-            );
-          }
-
-          const [vehiculos] = await conn.query(
-            "SELECT id, stock FROM vehiculos WHERE id = ? FOR UPDATE",
-            [idVehiculo]
-          );
-          if (vehiculos.length === 0) {
-            throw new ServicioError(
-              "ERR_VEHICULO_NO_EXISTE",
-              `El vehiculo '${idVehiculo}' no existe.`
-            );
-          }
-
-          if (Number(vehiculos[0].stock) <= 0) {
-            throw new ServicioError(
-              "ERR_SIN_STOCK",
-              `No hay stock disponible para el vehiculo '${idVehiculo}'.`
-            );
-          }
-
-          const codigoVenta = `VTA-${Date.now()}`;
-          await conn.query(
-            `INSERT INTO ventas
-              (codigo_venta, id_vehiculo, id_cliente, id_vendedor, monto_total, moneda, estado, fecha_venta)
-             VALUES (?, ?, ?, ?, ?, ?, 'REGISTRADA', ?)`,
-            [codigoVenta, idVehiculo, idCliente, idVendedor, montoTotal, moneda, fechaVentaSql]
-          );
-
-          await conn.query(
-            "UPDATE vehiculos SET stock = stock - 1 WHERE id = ? AND stock > 0",
-            [idVehiculo]
-          );
-
-          await conn.commit();
-
-          return {
-            codigoVenta,
-            estado: "REGISTRADA",
-            mensaje: `Venta registrada y stock actualizado para el vehiculo ${idVehiculo}`,
-          };
-        } catch (err) {
-          await conn.rollback();
-          throw err;
-        } finally {
-          conn.release();
-        }
-      }),
-
-      RegistrarMantenimiento: ejecutarConAuth("RegistrarMantenimiento", async (args) => {
-        const idVehiculo = String(args?.idVehiculo || "").trim();
-        const idTecnico = String(args?.idTecnico || "").trim();
-        const tipoMantenimiento = String(args?.tipoMantenimiento || "").trim();
-        const descripcion = String(args?.descripcion || "").trim();
-        const kilometraje = Number(args?.kilometraje);
-        const costo = Number(args?.costo);
-        const fechaProgramadaSql = formatearFechaSql(args?.fechaProgramada);
-
-        if (
-          !idVehiculo ||
-          !idTecnico ||
-          !tipoMantenimiento ||
-          Number.isNaN(kilometraje) ||
-          kilometraje < 0 ||
-          Number.isNaN(costo) ||
-          costo < 0
-        ) {
-          throw new ServicioError(
-            "ERR_DATOS_INVALIDOS",
-            "Datos de mantenimiento invalidos (verifique campos, kilometraje y costo)."
-          );
-        }
-
-        const [vehiculos] = await pool.query(
-          "SELECT id FROM vehiculos WHERE id = ? LIMIT 1",
-          [idVehiculo]
-        );
-        if (vehiculos.length === 0) {
-          throw new ServicioError(
-            "ERR_VEHICULO_NO_EXISTE",
-            `El vehiculo '${idVehiculo}' no existe.`
-          );
-        }
-
-        const codigoOrden = `MNT-${Date.now()}`;
-        await pool.query(
-          `INSERT INTO mantenimientos
-            (codigo_orden, id_vehiculo, id_tecnico, tipo_mantenimiento, descripcion, kilometraje, costo, estado, fecha_programada)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'PROGRAMADO', ?)`,
-          [
-            codigoOrden,
-            idVehiculo,
-            idTecnico,
-            tipoMantenimiento,
-            descripcion,
-            kilometraje,
-            costo,
-            fechaProgramadaSql,
-          ]
-        );
-
-        return {
-          codigoOrden,
-          estado: "PROGRAMADO",
-          mensaje: `Mantenimiento (${tipoMantenimiento}) programado para ${idVehiculo}`,
-        };
-      }),
-
-      ConsultarHistorialMantenimiento: ejecutarConAuth(
-        "ConsultarHistorialMantenimiento",
-        async (args) => {
-          const idVehiculo = String(args?.idVehiculo || "").trim();
-          if (!idVehiculo) {
-            throw new ServicioError(
-              "ERR_DATOS_INVALIDOS",
-              "El campo idVehiculo es obligatorio."
-            );
-          }
-
-          const [vehiculos] = await pool.query(
-            "SELECT id FROM vehiculos WHERE id = ? LIMIT 1",
-            [idVehiculo]
-          );
-          if (vehiculos.length === 0) {
-            throw new ServicioError(
-              "ERR_VEHICULO_NO_EXISTE",
-              `El vehiculo '${idVehiculo}' no existe.`
-            );
-          }
-
-          const [filas] = await pool.query(
-            `SELECT codigo_orden, id_tecnico, tipo_mantenimiento, descripcion,
-                    kilometraje, costo, estado, fecha_programada
-             FROM mantenimientos
-             WHERE id_vehiculo = ?
-             ORDER BY fecha_programada DESC`,
-            [idVehiculo]
-          );
-
-          const mantenimientos = filas.map((f) => ({
-            codigoOrden: f.codigo_orden,
-            idTecnico: f.id_tecnico,
-            tipoMantenimiento: f.tipo_mantenimiento,
-            descripcion: f.descripcion || "",
-            kilometraje: Number(f.kilometraje),
-            costo: Number(f.costo),
-            estado: f.estado,
-            fechaProgramada: new Date(f.fecha_programada).toISOString(),
-          }));
-
-          return {
-            idVehiculo,
-            totalRegistros: mantenimientos.length,
-            mantenimientos,
-          };
-        }
-      ),
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     },
   },
 };
@@ -572,12 +278,8 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   soap.listen(server, "/ws/ventas-mantenimiento", service, wsdlXml);
   console.log(
-<<<<<<< HEAD
     `Servicio SOAP corriendo en http://localhost:${PORT}/ws/ventas-mantenimiento?wsdl (${
       USAR_BD ? "MySQL activo" : "modo sin BD"
     })`
-=======
-    `Servicio SOAP corriendo en http://localhost:${PORT}/ws/ventas-mantenimiento?wsdl`
->>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
   );
 });

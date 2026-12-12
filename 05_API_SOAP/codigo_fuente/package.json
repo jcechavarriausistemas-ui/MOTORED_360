@@ -14,7 +14,11 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "jsonwebtoken": "^9.0.3",
+<<<<<<< HEAD
     "mysql2": "^3.26.6",
+=======
+    "mysql2": "^3.26.0",
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     "soap": "^1.14.2"
   }
 }

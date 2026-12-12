@@ -12,6 +12,7 @@
 
       <xsd:element name="TokenHeader" type="xsd:string"/>
 
+<<<<<<< HEAD
       <xsd:element name="ErrorServicio">
         <xsd:complexType>
           <xsd:sequence>
@@ -21,6 +22,18 @@
         </xsd:complexType>
       </xsd:element>
 
+=======
+      <xsd:complexType name="ErrorServicioType">
+        <xsd:sequence>
+          <xsd:element name="codigo" type="xsd:string"/>
+          <xsd:element name="mensaje" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:element name="ErrorServicio" type="tns:ErrorServicioType"/>
+
+      <!-- Ventas -->
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
       <xsd:element name="RegistrarVentaRequest">
         <xsd:complexType>
           <xsd:sequence>
@@ -44,6 +57,7 @@
         </xsd:complexType>
       </xsd:element>
 
+      <!-- Mantenimiento -->
       <xsd:element name="RegistrarMantenimientoRequest">
         <xsd:complexType>
           <xsd:sequence>
@@ -68,6 +82,39 @@
         </xsd:complexType>
       </xsd:element>
 
+      <!-- RF08: Consulta de historial de mantenimiento -->
+      <xsd:complexType name="ItemHistorialMantenimiento">
+        <xsd:sequence>
+          <xsd:element name="codigoOrden" type="xsd:string"/>
+          <xsd:element name="idTecnico" type="xsd:string"/>
+          <xsd:element name="tipoMantenimiento" type="xsd:string"/>
+          <xsd:element name="descripcion" type="xsd:string"/>
+          <xsd:element name="kilometraje" type="xsd:int"/>
+          <xsd:element name="costo" type="xsd:decimal"/>
+          <xsd:element name="estado" type="xsd:string"/>
+          <xsd:element name="fechaProgramada" type="xsd:dateTime"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:element name="ConsultarHistorialMantenimientoRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="idVehiculo" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="ConsultarHistorialMantenimientoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="idVehiculo" type="xsd:string"/>
+            <xsd:element name="totalRegistros" type="xsd:int"/>
+            <xsd:element name="mantenimientos" type="tns:ItemHistorialMantenimiento"
+                         minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
     </xsd:schema>
   </types>
 
@@ -76,7 +123,11 @@
   </message>
 
   <message name="ErrorServicioMessage">
+<<<<<<< HEAD
     <part name="fault" element="tns:ErrorServicio"/>
+=======
+    <part name="error" element="tns:ErrorServicio"/>
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
   </message>
 
   <message name="RegistrarVentaInput">
@@ -93,16 +144,39 @@
     <part name="parameters" element="tns:RegistrarMantenimientoResponse"/>
   </message>
 
+  <message name="ConsultarHistorialMantenimientoInput">
+    <part name="parameters" element="tns:ConsultarHistorialMantenimientoRequest"/>
+    <part name="tokenHeader" element="tns:TokenHeader"/>
+  </message>
+  <message name="ConsultarHistorialMantenimientoOutput">
+    <part name="parameters" element="tns:ConsultarHistorialMantenimientoResponse"/>
+  </message>
+
   <portType name="VentasMantenimientoPortType">
     <operation name="RegistrarVenta">
       <input message="tns:RegistrarVentaInput"/>
       <output message="tns:RegistrarVentaOutput"/>
+<<<<<<< HEAD
       <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
+=======
+      <fault name="ErrorServicioFault" message="tns:ErrorServicioMessage"/>
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     </operation>
+
     <operation name="RegistrarMantenimiento">
       <input message="tns:RegistrarMantenimientoInput"/>
       <output message="tns:RegistrarMantenimientoOutput"/>
+<<<<<<< HEAD
       <fault name="ErrorServicio" message="tns:ErrorServicioMessage"/>
+=======
+      <fault name="ErrorServicioFault" message="tns:ErrorServicioMessage"/>
+    </operation>
+
+    <operation name="ConsultarHistorialMantenimiento">
+      <input message="tns:ConsultarHistorialMantenimientoInput"/>
+      <output message="tns:ConsultarHistorialMantenimientoOutput"/>
+      <fault name="ErrorServicioFault" message="tns:ErrorServicioMessage"/>
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
     </operation>
   </portType>
 
@@ -118,8 +192,13 @@
       <output>
         <soap:body use="literal"/>
       </output>
+<<<<<<< HEAD
       <fault name="ErrorServicio">
         <soap:fault name="ErrorServicio" use="literal"/>
+=======
+      <fault name="ErrorServicioFault">
+        <soap:fault name="ErrorServicioFault" use="literal"/>
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
       </fault>
     </operation>
 
@@ -132,8 +211,27 @@
       <output>
         <soap:body use="literal"/>
       </output>
+<<<<<<< HEAD
       <fault name="ErrorServicio">
         <soap:fault name="ErrorServicio" use="literal"/>
+=======
+      <fault name="ErrorServicioFault">
+        <soap:fault name="ErrorServicioFault" use="literal"/>
+      </fault>
+    </operation>
+
+    <operation name="ConsultarHistorialMantenimiento">
+      <soap:operation soapAction="http://motored360.com/ws/ventas-mantenimiento/ConsultarHistorialMantenimiento"/>
+      <input>
+        <soap:header message="tns:TokenHeaderMessage" part="TokenHeader" use="literal"/>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+      <fault name="ErrorServicioFault">
+        <soap:fault name="ErrorServicioFault" use="literal"/>
+>>>>>>> 28ee611 (feat(seguridad): verifica autorizacion RBAC en SOAP y estandariza REST y politicas)
       </fault>
     </operation>
   </binding>

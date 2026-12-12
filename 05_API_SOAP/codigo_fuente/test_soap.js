@@ -1,4 +1,4 @@
-﻿// Pruebas automaticas del servicio SOAP. Uso: node server.js (en otra terminal) y luego npm test
+// Pruebas automaticas del servicio SOAP. Uso: node server.js (en otra terminal) y luego npm test
 require("dotenv").config();
 const soap = require("soap");
 const jwt = require("jsonwebtoken");
